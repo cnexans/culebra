@@ -93,7 +93,7 @@ class Function:
         # Create a child environment for the function execution.
         function_env = self.closure.create_child()
         for arg_name, arg_value in zip(self.arguments, arguments):
-            function_env.assign(arg_name, arg_value)
+            function_env.assign_current(arg_name, arg_value)
         try:
             interpreter.eval_node(self.body, function_env)
         except ReturnValue as rv:
@@ -205,6 +205,10 @@ class Interpreter:
             return left * right
         elif tt == TokenType.DIV:
             return left / right
+        elif tt == TokenType.FLOOR_DIV:
+            return left // right
+        elif tt == TokenType.MOD:
+            return left % right
 
         # Comparison
         elif tt == TokenType.EQUAL:
