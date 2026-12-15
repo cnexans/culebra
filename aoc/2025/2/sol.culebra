@@ -1,0 +1,36 @@
+lines = read_lines("./aoc/2025/2/input.txt")
+ranges = lines[0].split(",")
+first = 0
+second = 0
+for i = 0; i < len(ranges); i = i + 1:
+    bounds = ranges[i].split("-")
+    lo = int(bounds[0])
+    hi = int(bounds[1])
+    seen = Set()
+    # Generate repeated blocks in increasing order for each repeat count.
+    for k = 2; k < len(bounds[1]) + 1; k = k + 1:
+        width = 1
+        while width * k <= len(bounds[1]):
+            scale = 1
+            for j = 1; j < k; j = j + 1:
+                scale = scale * 10
+                for z = 1; z < width; z = z + 1:
+                    scale = scale * 10
+                scale = scale + 1
+            base = 1
+            for j = 1; j < width; j = j + 1:
+                base = base * 10
+            n = int(lo / scale)
+            if n < base:
+                n = base
+            while n < base * 10 and n * scale <= hi:
+                value = n * scale
+                if value >= lo and not seen.has(value):
+                    seen.add(value)
+                    second = second + value
+                    if k == 2:
+                        first = first + value
+                n = n + 1
+            width = width + 1
+print(first)
+print(second)

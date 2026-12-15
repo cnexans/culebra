@@ -1,0 +1,60 @@
+def clip(out, lo, hi, op, limit):
+    if op == "<" and hi >= limit:
+        hi = limit - 1
+    if op == ">" and lo <= limit:
+        lo = limit + 1
+    if lo <= hi:
+        out.push([lo, hi])
+
+def solve(lines):
+    program = []
+    value = 2026
+    for i = 0; i < len(lines); i = i + 1:
+        words = lines[i].split(" ")
+        op = ""
+        limit = 0
+        if len(words) > 5:
+            op = words[7]
+            limit = int(words[8])
+        sign = 1
+        if words[3] == "+":
+            offset = int(words[4])
+        else:
+            sign = -1
+            offset = int(words[2])
+        if op == "" or (op == "<" and value < limit) or (op == ">" and value > limit):
+            value = sign * value + offset
+        program.push([sign, offset, op, limit])
+    print(value)
+    ranges = [[2026, 2026]]
+    for i = 0; i < len(program); i = i + 1:
+        ins = program[len(program) - i - 1]
+        pieces = []
+        for j = 0; j < len(ranges); j = j + 1:
+            lo = ranges[j][0]
+            hi = ranges[j][1]
+            if ins[2] == "<":
+                clip(pieces, lo, hi, ">", ins[3] - 1)
+            if ins[2] == ">":
+                clip(pieces, lo, hi, "<", ins[3] + 1)
+            if ins[0] == 1:
+                clip(pieces, lo - ins[1], hi - ins[1], ins[2], ins[3])
+            else:
+                clip(pieces, ins[1] - hi, ins[1] - lo, ins[2], ins[3])
+        pieces.sort()
+        ranges = []
+        for j = 0; j < len(pieces); j = j + 1:
+            if len(ranges) == 0:
+                ranges.push(pieces[j])
+            else:
+                last = ranges[len(ranges) - 1]
+                if pieces[j][0] == last[1] + 1:
+                    last[1] = pieces[j][1]
+                else:
+                    ranges.push(pieces[j])
+    count = 0
+    for i = 0; i < len(ranges); i = i + 1:
+        count = count + ranges[i][1] - ranges[i][0] + 1
+    print(count)
+
+solve(read_lines("./aoc/2026/11/input.txt"))

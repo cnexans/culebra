@@ -1,0 +1,22 @@
+lines = read_lines("./aoc/2026/2/input.txt")
+program = lines[0]
+colors = "roygbv"
+used = Set()
+distance = 0
+previous = 0
+for i = 0; i < len(program); i = i + 1:
+    color = 0
+    while colors[color] != program[i]:
+        color = color + 1
+    distance = distance + color - previous
+    if color <= previous:
+        distance = distance + 6
+    used.add(color)
+    previous = color
+print(distance)
+# Group duplicates and visit colors backwards to minimize lost steps.
+loss = 0
+for i = 1; i < 6; i = i + 1:
+    if used.has(6 - i):
+        loss = i
+print(6 * len(program) - loss)

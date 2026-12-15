@@ -1,0 +1,32 @@
+grid = read_lines("./aoc/2025/4/input.txt")
+stride = len(grid[0]) + 2
+rolls = Set()
+offsets = [0 - stride - 1, -stride, 1 - stride, -1, 1, stride - 1, stride, stride + 1]
+for r = 0; r < len(grid); r = r + 1:
+    for c = 0; c < len(grid[r]); c = c + 1:
+        if grid[r][c] == "@":
+            rolls.add(r * stride + c)
+queue = []
+degree = Map()
+for r = 0; r < len(grid); r = r + 1:
+    for c = 0; c < len(grid[r]); c = c + 1:
+        p = r * stride + c
+        if rolls.has(p):
+            count = 0
+            for j = 0; j < 8; j = j + 1:
+                if rolls.has(p + offsets[j]):
+                    count = count + 1
+            degree.set(p, count)
+            if count < 4:
+                queue.push(p)
+print(len(queue))
+i = 0
+while i < len(queue):
+    for j = 0; j < 8; j = j + 1:
+        q = queue[i] + offsets[j]
+        if rolls.has(q):
+            degree[q] = degree[q] - 1
+            if degree[q] == 3:
+                queue.push(q)
+    i = i + 1
+print(len(queue))

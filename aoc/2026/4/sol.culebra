@@ -1,0 +1,27 @@
+def period(code):
+    n = len(code)
+    for size = 1; size < n; size = size + 1:
+        ok = 1
+        col = 0
+        while ok and col < size:
+            known = "?"
+            k = col
+            while ok and k < n:
+                if code[k] != "?":
+                    if known != "?" and known != code[k]:
+                        ok = 0
+                    known = code[k]
+                k = k + size
+            col = col + 1
+        if ok:
+            return size
+    return n
+
+lines = read_lines("./aoc/2026/4/input.txt")
+total = 0
+combined = ""
+for i = 0; i < len(lines); i = i + 1:
+    total = total + period(lines[i])
+    combined = combined + lines[i]
+print(total)
+print(period(combined))

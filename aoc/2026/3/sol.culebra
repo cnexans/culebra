@@ -1,0 +1,28 @@
+rows = read_lines("./aoc/2026/3/input.txt")
+trees = []
+occupied = Set()
+width = len(rows[0])
+height = len(rows)
+stride = 3 * width + height
+for y = 0; y < height; y = y + 1:
+    for x = 0; x < width; x = x + 1:
+        if rows[y][x] == "#":
+            trees.push([x, y])
+            occupied.add(y * stride + x)
+straight = 0
+total = 0
+# From the topmost corner take the edge going down and right.
+for i = 0; i < len(trees); i = i + 1:
+    x = trees[i][0]
+    y = trees[i][1]
+    for j = i+1; j < len(trees); j = j + 1:
+        dx = trees[j][0] - x
+        dy = trees[j][1] - y
+        if dx > 0 and dy <= x and y + dy + dx < height:
+            third = (y + dx) * stride + x - dy
+            if occupied.has(third) and occupied.has(third + dy * stride + dx):
+                total = total + 1
+                if dy == 0:
+                    straight = straight + 1
+print(straight)
+print(total)

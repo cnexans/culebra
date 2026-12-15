@@ -1,0 +1,109 @@
+# Each undirected edge is unknown (-1), absent (0) or present (1).
+def propagate(edges, tiles):
+    changed = 1
+    while changed:
+        changed = 0
+        for k = 0; k < len(tiles); k = k + 1:
+            ids = tiles[k][0]
+            yes = 0
+            unknown = 0
+            for d = 0; d < 4; d = d + 1:
+                v = edges[ids[d]]
+                if v == 1:
+                    yes = yes + 1
+                if v < 0:
+                    unknown = unknown + 1
+            if yes > 2 or yes + unknown < 2:
+                return 0
+            if unknown > 0 and (yes == 2 or yes + unknown == 2):
+                changed = 1
+                for d = 0; d < 4; d = d + 1:
+                    if edges[ids[d]] < 0:
+                        edges[ids[d]] = 0
+                        if yes < 2:
+                            edges[ids[d]] = 1
+    return 1
+
+def price(edges, tiles):
+    total = 0
+    costs = [0, 0, 0, 7, 0, 3, 5, 0, 0, 13, 2, 0, 11]
+    for k = 0; k < len(tiles); k = k + 1:
+        mask = 0
+        known = 1
+        for d = 0; d < 4; d = d + 1:
+            value = edges[tiles[k][0][d]]
+            if value < 0:
+                known = 0
+            mask = 2 * mask + value
+        if known:
+            total = total + costs[mask] * tiles[k][1]
+    return total
+
+def search(edges, tiles, ends):
+    if not propagate(edges, tiles):
+        return 0
+    seen = Set()
+    branch = -1
+    for k = 0; k < len(tiles); k = k + 1:
+        if not seen.has(k):
+            q = [k]
+            seen.add(k)
+            closed = 1
+            i = 0
+            while i < len(q):
+                p = q[i]
+                for d = 0; d < 4; d = d + 1:
+                    edge = tiles[p][0][d]
+                    if edges[edge] < 0:
+                        closed = 0
+                        branch = edge
+                    elif edges[edge] == 1:
+                        other = ends[edge] - p
+                        if not seen.has(other):
+                            seen.add(other)
+                            q.push(other)
+                i = i + 1
+            if closed and len(q) < len(tiles):
+                return 0
+    if branch < 0:
+        return price(edges, tiles)
+    for v = 0; v < 2; v = v + 1:
+        copy = edges + []
+        copy[branch] = v
+        result = search(copy, tiles, ends)
+        if result > 0:
+            return result
+    return 0
+
+def solve(grid):
+    width = len(grid[0]) + 1
+    edges = [-1] * (2 * width * (len(grid) + 1))
+    ends = [0] * len(edges)
+    tiles = []
+    symbols = "#|-F7LJ"
+    patterns = ["0000", "1010", "0101", "0110", "0011", "1100", "1001"]
+    for r = 0; r < len(grid); r = r + 1:
+        for c = 0; c < len(grid[r]); c = c + 1:
+            base = 2 * (r * width + c)
+            ids = [base, base + 3, base + 2 * width, base + 1]
+            if r == 0:
+                edges[ids[0]] = 0
+            if c == len(grid[r]) - 1:
+                edges[ids[1]] = 0
+            if r == len(grid) - 1:
+                edges[ids[2]] = 0
+            if c == 0:
+                edges[ids[3]] = 0
+            for s = 0; s < len(symbols); s = s + 1:
+                if symbols[s] == grid[r][c]:
+                    for d = 0; d < 4; d = d + 1:
+                        edges[ids[d]] = int(patterns[s][d])
+            if grid[r][c] != "#":
+                for d = 0; d < 4; d = d + 1:
+                    ends[ids[d]] = ends[ids[d]] + len(tiles)
+                tiles.push([ids, 1 + r + 1000 * c])
+    propagate(edges, tiles)
+    print(price(edges, tiles))
+    print(search(edges, tiles, ends))
+
+solve(read_lines("./aoc/2026/9/input.txt"))

@@ -1,0 +1,107 @@
+def variants(rows):
+    seen = Set()
+    result = []
+    for t = 0; t < 8; t = t + 1:
+        cells = []
+        for r = 0; r < 3; r = r + 1:
+            for c = 0; c < 3; c = c + 1:
+                if rows[r][c] == "#":
+                    x = c
+                    y = r
+                    if t >= 4:
+                        x = 2 - x
+                    for s = 0; s < t; s = s + 1:
+                        old = x
+                        x = 2 - y
+                        y = old
+                    cells.push(y * 3 + x)
+        cells.sort()
+        if not seen.has(str(cells)):
+            result.push(cells)
+            seen.add(str(cells))
+    return result
+
+# Scan the shorter dimension first. A placement must start at the
+# first undecided cell, or that cell stays empty. Cache failed frontiers.
+def pack(board, choices, left, count, pos, gaps, memo):
+    if count == 0:
+        return 1
+    while board[pos]:
+        pos = pos + 1
+    key = str(left) + str(pos) + ":"
+    for t = pos; t < len(board); t = t + 1:
+        if board[t]:
+            key = key + str(t) + ","
+    if memo.has(key):
+        return 0
+    options = choices[pos]
+    for p = 0; p < len(options); p = p + 1:
+        kind = options[p][0]
+        if left[kind] > 0:
+            cells = options[p][1]
+            k = 0
+            while k < len(cells):
+                if board[cells[k]]:
+                    k = len(cells) + 1
+                else:
+                    k = k + 1
+            if k == len(cells):
+                for j = 0; j < len(cells); j = j + 1:
+                    board[cells[j]] = 1
+                left[kind] = left[kind] - 1
+                if pack(board, choices, left, count - 1, pos + 1, gaps, memo):
+                    return 1
+                left[kind] = left[kind] + 1
+                for j = 0; j < len(cells); j = j + 1:
+                    board[cells[j]] = 0
+    if gaps > 0:
+        if pack(board, choices, left, count, pos + 1, gaps - 1, memo):
+            return 1
+    memo.add(key)
+    return 0
+
+def fits(shapes, width, height, counts):
+    area = 0
+    pieces = []
+    for k = 0; k < len(shapes); k = k + 1:
+        area = area + len(shapes[k][0]) * int(counts[k])
+        for j = 0; j < int(counts[k]); j = j + 1:
+            pieces.push(k)
+    if area > width * height:
+        return 0
+    if len(pieces) <= int(width / 3) * int(height / 3):
+        return 1
+    if width > height:
+        tmp = width
+        width = height
+        height = tmp
+    choices = []
+    for index = 0; index < width * height; index = index + 1:
+        choices.push([])
+    for k = 0; k < len(shapes); k = k + 1:
+        counts[k] = int(counts[k])
+        for r = 0; r < height - 2; r = r + 1:
+            for c = 0; c < width - 2; c = c + 1:
+                for j = 0; j < len(shapes[k]); j = j + 1:
+                    cells = []
+                    shape = shapes[k][j]
+                    for s = 0; s < len(shape); s = s + 1:
+                        cells.push(r * width + c + shape[s] + int(shape[s] / 3) * (width - 3))
+                    if counts[k] > 0:
+                        choices[cells[0]].push([k, cells])
+    return pack([0] * (width * height), choices, counts, len(pieces), 0, width * height - area, Set())
+
+lines = read_lines("./aoc/2025/12/input.txt")
+tiles = []
+answer = 0
+i = 0
+while i < len(lines):
+    parts = lines[i].split(": ")
+    if len(parts) == 2:
+        dims = parts[0].split("x")
+        answer = answer + fits(tiles, int(dims[0]), int(dims[1]), parts[1].split(" "))
+    elif lines[i] != "":
+        tiles.push(variants([lines[i + 1], lines[i + 2], lines[i + 3]]))
+        i = i + 3
+    i = i + 1
+print(answer)

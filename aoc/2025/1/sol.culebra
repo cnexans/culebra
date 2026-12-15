@@ -1,0 +1,23 @@
+lines = read_lines("./aoc/2025/1/input.txt")
+pos = 50
+ends = 0
+hits = 0
+for i = 0; i < len(lines); i = i + 1:
+    line = lines[i]
+    steps = 0
+    for j = 1; j < len(line); j = j + 1:
+        steps = steps * 10 + int(line[j])
+    if line[0] == "L":
+        pos = 100 - pos
+        if pos == 100:
+            pos = 0
+    pos = pos + steps
+    laps = int(pos / 100)
+    hits = hits + laps
+    pos = pos - laps * 100
+    if pos == 0:
+        ends = ends + 1
+    elif line[0] == "L":
+        pos = 100 - pos
+print(ends)
+print(hits)

@@ -1,0 +1,35 @@
+def within(values, index, limit):
+    if index >= len(values):
+        return 0
+    return values[index] <= limit
+
+lines = read_lines("./aoc/2025/5/input.txt")
+ranges = []
+ids = []
+for i = 0; i < len(lines); i = i + 1:
+    parts = lines[i].split("-")
+    if len(parts) == 2:
+        ranges.push([int(parts[0]), int(parts[1])])
+    elif lines[i] != "":
+        ids.push(int(lines[i]))
+ranges.sort()
+ids.sort()
+
+end = -1
+count = 0
+size = 0
+j = 0
+for i = 0; i < len(ranges); i = i + 1:
+    lo = ranges[i][0]
+    hi = ranges[i][1]
+    if lo <= end:
+        lo = end + 1
+    if lo <= hi:
+        size = size + hi - lo + 1
+        end = hi
+        while within(ids, j, hi):
+            if ids[j] >= lo:
+                count = count + 1
+            j = j + 1
+print(count)
+print(size)

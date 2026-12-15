@@ -1,0 +1,92 @@
+# One representative per vertex coordinate and per nonempty gap.
+def compress(values):
+    sorted = values + []
+    sorted.sort()
+    coords = []
+    indices = Map()
+    for k = 0; k < len(sorted); k = k + 1:
+        value = sorted[k]
+        if not indices.has(value):
+            if k > 0:
+                if value > sorted[k - 1] + 1:
+                    coords.push(value - 1)
+            indices.set(value, len(coords))
+            coords.push(value)
+    return [coords, indices]
+
+# Pair vertical crossings on a half-open scanline and include the boundary.
+def scan(edges, y, coords):
+    hits = []
+    spans = []
+    for k = 0; k < len(edges); k = k + 1:
+        e = edges[k]
+        if e[2] == y and e[3] == y:
+            spans.push([e[0], e[1]])
+        elif e[2] <= y and y < e[3]:
+            hits.push(e[0])
+    hits.sort()
+    for k = 0; k < len(hits); k = k + 2:
+        spans.push([hits[k], hits[k + 1]])
+    spans.sort()
+    row = [0]
+    end = coords[0] - 1
+    j = 0
+    for k = 0; k < len(coords); k = k + 1:
+        x = coords[k]
+        active = 1
+        while j < len(spans) and active:
+            if spans[j][0] > x:
+                active = 0
+            else:
+                if spans[j][1] > end:
+                    end = spans[j][1]
+                j = j + 1
+        row.push(row[k] + int(x > end))
+    return row
+
+lines = read_lines("./aoc/2025/9/input.txt")
+xs = []
+ys = []
+segments = []
+for i = 0; i < len(lines); i = i + 1:
+    pair = lines[i].split(",")
+    xs.push(int(pair[0]))
+    ys.push(int(pair[1]))
+for i = 0; i < len(lines); i = i + 1:
+    j = i - 1
+    if j < 0:
+        j = len(lines) - 1
+    xpair = [xs[i], xs[j]]
+    ypair = [ys[i], ys[j]]
+    xpair.sort()
+    ypair.sort()
+    segments.push(xpair + ypair)
+cols = compress(xs)
+rows = compress(ys)
+prefix = [[0] * (len(cols[0]) + 1)]
+for r = 0; r < len(rows[0]); r = r + 1:
+    counts = scan(segments, rows[0][r], cols[0])
+    for c = 1; c < len(counts); c = c + 1:
+        counts[c] = counts[c] + prefix[r][c]
+    prefix.push(counts)
+best = 0
+valid = 0
+for i = 0; i < len(lines); i = i + 1:
+    for j = 0; j < i; j = j + 1:
+        area = (abs(xs[i] - xs[j]) + 1) * (abs(ys[i] - ys[j]) + 1)
+        if area > best:
+            best = area
+        if area > valid:
+            xpair = [xs[i], xs[j]]
+            ypair = [ys[i], ys[j]]
+            xpair.sort()
+            ypair.sort()
+            left = cols[1][xpair[0]]
+            right = cols[1][xpair[1]] + 1
+            top = rows[1][ypair[0]]
+            bottom = rows[1][ypair[1]] + 1
+            missing = prefix[bottom][right] - prefix[top][right] - prefix[bottom][left] + prefix[top][left]
+            if missing == 0:
+                valid = area
+print(best)
+print(valid)

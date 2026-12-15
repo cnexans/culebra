@@ -1,0 +1,19 @@
+def total(lines, size):
+    result = 0
+    for i = 0; i < len(lines); i = i + 1:
+        bank = lines[i]
+        start = 0
+        value = 0
+        for j = 0; j < size; j = j + 1:
+            best = start
+            for k = start; k < len(bank) - size + j + 1; k = k + 1:
+                if bank[k] > bank[best]:
+                    best = k
+            start = best + 1
+            value = value * 10 + int(bank[best])
+        result = result + value
+    return result
+
+data = read_lines("./aoc/2025/3/input.txt")
+print(total(data, 2))
+print(total(data, 12))

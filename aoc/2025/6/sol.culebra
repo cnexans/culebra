@@ -1,0 +1,40 @@
+def combine(lhs, rhs, op):
+    if op == "+":
+        return lhs + rhs
+    return lhs * rhs
+
+lines = read_lines("./aoc/2025/6/input.txt")
+h = len(lines) - 1
+width = 0
+for i = 0; i < len(lines); i = i + 1:
+    if len(lines[i]) > width:
+        width = len(lines[i])
+for i = 0; i < len(lines); i = i + 1:
+    lines[i] = lines[i] + " " * (width - len(lines[i]) + 1)
+first = 0
+second = 0
+start = 0
+for x = 1; x < width + 1; x = x + 1:
+    if lines[h][x] != " " or x == width:
+        op = lines[h][start]
+        a = 0
+        if op == "*":
+            a = 1
+        b = a
+        columns = [0] * (x - start)
+        for r = 0; r < h; r = r + 1:
+            row = 0
+            for c = start; c < x; c = c + 1:
+                if lines[r][c] != " ":
+                    digit = int(lines[r][c])
+                    row = row * 10 + digit
+                    columns[c - start] = columns[c - start] * 10 + digit
+            a = combine(a, row, op)
+        for c = 0; c < len(columns); c = c + 1:
+            if c + start < x - 1 or x == width:
+                b = combine(b, columns[c], op)
+        first = first + a
+        second = second + b
+        start = x
+print(first)
+print(second)

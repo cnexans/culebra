@@ -1,0 +1,111 @@
+# Divide nonnegative integers without coercing large coordinates to floats.
+def quotient(a, b):
+    if b == 1:
+        return a
+    if a < 4503599627370496:
+        return int(a / b)
+    multiples = []
+    while b <= a:
+        multiples.push(b)
+        b = b * 2
+    result = 0
+    while len(multiples) > 0:
+        b = multiples.pop()
+        result = result * 2
+        if b <= a:
+            a = a - b
+            result = result + 1
+    return result
+
+def divide(a, b):
+    value = quotient(abs(a), abs(b))
+    if a * b < 0:
+        return 0 - value
+    return value
+
+def gcd(a, b):
+    while b != 0:
+        rest = a - b * quotient(a, b)
+        a = b
+        b = rest
+    return a
+
+# A sparse row stores names, coefficients and both right-hand sides.
+def add(row, name, value):
+    if not row[1].has(name):
+        row[0].push(name)
+        row[1].set(name, 0)
+    row[1][name] = row[1][name] + value
+
+def eliminate(row, old, key):
+    a = old[1][key]
+    b = row[1][key]
+    common = gcd(abs(a), abs(b))
+    a = divide(a, common)
+    b = divide(b, common)
+    for k = 0; k < len(row[0]); k = k + 1:
+        name = row[0][k]
+        row[1][name] = row[1][name] * a
+    for k = 0; k < len(old[0]); k = k + 1:
+        name = old[0][k]
+        add(row, name, 0 - b * old[1][name])
+    row[2] = a * row[2] - b * old[2]
+    row[3] = a * row[3] - b * old[3]
+
+# Keep the requested coordinates free until their values are determined.
+def insert(basis, row):
+    changed = 1
+    while changed:
+        changed = 0
+        for j = 0; j < len(row[0]); j = j + 1:
+            key = row[0][j]
+            if row[1][key] != 0 and basis.has(key):
+                eliminate(row, basis[key], key)
+                changed = 1
+    pivot = ""
+    names = []
+    for j = 0; j < len(row[0]); j = j + 1:
+        key = row[0][j]
+        if row[1][key] != 0:
+            names.push(key)
+            if pivot == "" or pivot == "X" or pivot == "SHOVEL":
+                pivot = key
+    if pivot != "":
+        row[0] = names
+        basis.set(pivot, row)
+
+def coordinate(basis, name, axis):
+    row = basis[name]
+    value = row[axis]
+    for j = 0; j < len(row[0]); j = j + 1:
+        key = row[0][j]
+        if key != name:
+            value = value - row[1][key] * coordinate(basis, key, axis)
+    return divide(value, row[1][name])
+
+def solve(lines):
+    rows = Map()
+    for i = 0; i < len(lines); i = i + 1:
+        words = lines[i].split(" ")
+        equation = [[], Map(), 0, 0]
+        if words[2] == "between":
+            add(equation, words[0], 2)
+            add(equation, words[3], -1)
+            add(equation, words[5], -1)
+        else:
+            add(equation, words[0], 1)
+            if words[2] == "at":
+                xy = words[3].split(",")
+            else:
+                xy = words[2].split(",")
+                add(equation, words[4], -1)
+            equation[2] = int(xy[0])
+            equation[3] = int(xy[1])
+        insert(rows, equation)
+    targets = ["SHOVEL", "X"]
+    for i = 0; i < 2; i = i + 1:
+        who = targets[i]
+        if rows.has(who):
+            print(str(coordinate(rows, who, 2)) + "," + str(coordinate(rows, who, 3)))
+
+solve(read_lines("./aoc/2026/7/input.txt"))
