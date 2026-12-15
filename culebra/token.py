@@ -45,6 +45,8 @@ class TokenType(Enum):
     MINUS    = auto()
     MUL      = auto()
     DIV      = auto()
+    FLOOR_DIV = auto()
+    MOD      = auto()
 
     # Comparison operators
     EQUAL    = auto()

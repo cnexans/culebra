@@ -175,6 +175,8 @@ PrefixOperators = {
 TermOperators = {
     TokenType.MUL: MultiplicationOperation,
     TokenType.DIV: DivisionOperation,
+    TokenType.FLOOR_DIV: FloorDivisionOperation,
+    TokenType.MOD: ModuloOperation,
 }
 
 ArithmeticOperators = {
@@ -364,7 +366,7 @@ class Parser:
             tokens.append(self._current_token)
             self._advance_token()
 
-        expr = self._parse_expression()
+        expr = self._parse_elemental_expression()
         if expr is None:
             return None
 

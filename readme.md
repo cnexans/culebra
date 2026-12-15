@@ -211,3 +211,14 @@ def cuadrado(x):
 
 print(cuadrado(5))
 ```
+
+### División y resto
+
+Los operadores `//` y `%` tienen la misma precedencia que `*` y `/`.
+La división `//` redondea hacia abajo y el resto conserva el signo del divisor.
+
+```culebra
+print(7 / 2)    # 3.5
+print(-7 // 2)  # -4
+print(-7 % 2)   # 1
+```

@@ -169,7 +169,7 @@ class TestParser(TestCase):
         program = parser.parse()
         self.assertTrue(isinstance(program, Program))
         self.assertEqual(False, parser.has_error)
-        expected = 'Assignment(Identifier(x), NegativeOperation(PlusOperation(Integer(2), NegativeOperation(Integer(2)))))'
+        expected = "Assignment(Identifier(x), PlusOperation(NegativeOperation(Integer(2)), NegativeOperation(Integer(2))))"
         self.assertEqual(expected, repr(program))
 
     def test_sum_not_unary(self):

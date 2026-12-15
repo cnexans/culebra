@@ -163,6 +163,12 @@ class DivisionOperation(BinaryOperation):
     def __init__(self, token: Token, left: Expression, right: Expression):
         super().__init__(token, left, right)
 
+class FloorDivisionOperation(BinaryOperation):
+    pass
+
+class ModuloOperation(BinaryOperation):
+    pass
+
 class AndOperation(BinaryOperation):
     def __init__(self, token: Token, left: Expression, right: Expression):
         super().__init__(token, left, right)

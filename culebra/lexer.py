@@ -185,7 +185,9 @@ TokenRegex = {
     TokenType.PLUS: re.compile(r"^\+"),
     TokenType.MINUS: re.compile(r"^-"),
     TokenType.MUL: re.compile(r"^\*"),
+    TokenType.FLOOR_DIV: re.compile(r"^//"),
     TokenType.DIV: re.compile(r"^/"),
+    TokenType.MOD: re.compile(r"^%"),
 
     # Comparison operators
     TokenType.NOT_EQUAL: re.compile(r"^!="),
