@@ -1,0 +1,22 @@
+lines = read_lines("./aoc/2025/7/input.txt")
+w = len(lines[0])
+paths = [0] * (w + 2)
+splits = 0
+for r = 0; r < len(lines); r = r + 1:
+    next = [0] * (w + 2)
+    for c = 0; c < w; c = c + 1:
+        if lines[r][c] == "S":
+            paths[c + 1] = 1
+        n = paths[c + 1]
+        if lines[r][c] == "^" and n > 0:
+            splits = splits + 1
+            next[c] = next[c] + n
+            next[c + 2] = next[c + 2] + n
+        else:
+            next[c + 1] = next[c + 1] + n
+    paths = next
+total = 0
+for c = 0; c < len(paths); c = c + 1:
+    total = total + paths[c]
+print(splits)
+print(total)

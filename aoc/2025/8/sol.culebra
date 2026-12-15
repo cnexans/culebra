@@ -1,0 +1,43 @@
+def root(parent, node):
+    while parent[node] != node:
+        parent[node] = parent[parent[node]]
+        node = parent[node]
+    return node
+
+lines = read_lines("./aoc/2025/8/input.txt")
+n = len(lines)
+points = []
+edges = []
+parents = []
+sizes = [1] * n
+for i = 0; i < n; i = i + 1:
+    parents.push(i)
+    coords = lines[i].split(",")
+    points.push([int(coords[0]), int(coords[1]), int(coords[2])])
+    for j = 0; j < i; j = j + 1:
+        distance = 0
+        for k = 0; k < 3; k = k + 1:
+            diff = points[i][k] - points[j][k]
+            distance = distance + diff * diff
+        edges.push([distance, j, i])
+edges.sort()
+limit = 1000
+if n == 20:
+    limit = 10
+components = n
+index = 0
+while components > 1:
+    edge = edges[index]
+    a = root(parents, edge[1])
+    b = root(parents, edge[2])
+    if a != b:
+        parents[b] = a
+        sizes[a] = sizes[a] + sizes[b]
+        sizes[b] = 0
+        components = components - 1
+    index = index + 1
+    if index == limit:
+        ranked = sizes + []
+        ranked.sort()
+        print(ranked[n - 1] * ranked[n - 2] * ranked[n - 3])
+print(points[edge[1]][0] * points[edge[2]][0])

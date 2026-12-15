@@ -1,0 +1,117 @@
+def distances(grid, steps, start):
+    dist = [999999] * len(grid)
+    dist[start] = 0
+    queue = [start]
+    i = 0
+    while i < len(queue):
+        p = queue[i]
+        for d = 0; d < 4; d = d + 1:
+            q = p + steps[d]
+            if grid[q] != "#" and dist[q] == 999999:
+                dist[q] = dist[p] + 1
+                queue.push(q)
+        i = i + 1
+    return dist
+
+def assignment(robots, costs, used, depth):
+    if depth == len(robots):
+        return 0
+    best = 999999
+    for i = 0; i < len(costs); i = i + 1:
+        price = costs[i][robots[depth]]
+        if used[i] == 0 and price < best:
+            used[i] = 1
+            value = price + assignment(robots, costs, used, depth + 1)
+            if value < best:
+                best = value
+            used[i] = 0
+    return best
+
+def estimate(state, nearest):
+    longest = 0
+    for j = 0; j < len(state); j = j + 1:
+        if nearest[state[j]] > longest:
+            longest = nearest[state[j]]
+    return longest
+
+# A* with integer priority buckets. Move the leading robot first.
+def broadcast(grid, robots, steps, nearest):
+    costs = Map()
+    costs.set(str(robots), 0)
+    buckets = Map()
+    priority = estimate(robots, nearest)
+    buckets.set(priority, [robots])
+    pending = 1
+    while pending > 0:
+        state = buckets[priority].pop()
+        pending = pending - 1
+        depth = costs[str(state)]
+        h = estimate(state, nearest)
+        if h == 0:
+            return depth
+        if depth + h == priority:
+            for d = 0; d < 4; d = d + 1:
+                step = steps[d]
+                next = state + []
+                occupied = Set()
+                for j = 0; j < len(state); j = j + 1:
+                    index = j
+                    if step > 0:
+                        index = len(state) - j - 1
+                    dest = state[index] + step
+                    if grid[dest] != "#" and not occupied.has(dest):
+                        next[index] = dest
+                    occupied.add(next[index])
+                next.sort()
+                key = str(next)
+                fresh = 1
+                if costs.has(key):
+                    if costs[key] <= depth + 1:
+                        fresh = 0
+                if fresh:
+                    costs.set(key, depth + 1)
+                    score = depth + 1 + estimate(next, nearest)
+                    if not buckets.has(score):
+                        buckets.set(score, [])
+                    buckets[score].push(next)
+                    pending = pending + 1
+        if pending:
+            ready = 0
+            while ready == 0:
+                if buckets.has(priority):
+                    ready = len(buckets[priority])
+                if ready == 0:
+                    priority = priority + 1
+    return 0
+
+def solve(grid, width):
+    steps = [1, -1, width, 0 - width]
+    robots = []
+    costs = []
+    nearest = [999999] * len(grid)
+    for p = 0; p < len(grid); p = p + 1:
+        if grid[p] == "@":
+            robots.push(p)
+        if grid[p] == "S":
+            dist = distances(grid, steps, p)
+            costs.push(dist)
+            for i = 0; i < len(grid); i = i + 1:
+                if dist[i] < nearest[i]:
+                    nearest[i] = dist[i]
+    return [assignment(robots, costs, [0] * len(costs), 0), broadcast(grid, robots, steps, nearest)]
+
+lines = read_lines("./aoc/2026/10/input.txt")
+lines.push("")
+region = ""
+first = 1
+second = 1
+for r = 0; r < len(lines); r = r + 1:
+    if lines[r] != "":
+        region = region + lines[r]
+    elif len(region) > 0:
+        answers = solve(region, len(lines[r - 1]))
+        first = first * answers[0]
+        second = second * answers[1]
+        region = ""
+print(first)
+print(second)

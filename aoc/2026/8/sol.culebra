@@ -1,0 +1,27 @@
+def password(seed, start, size):
+    result = ""
+    for i = 0; i < size; i = i + 1:
+        pos = start + i
+        # Locate the appended block, then reflect into its source.
+        while pos > len(seed):
+            offset = pos - len(seed)
+            lo = 1
+            hi = 1
+            while hi * (hi + 1) < 2 * offset:
+                hi = hi * 2
+            while lo < hi:
+                mid = int((lo + hi) / 2)
+                if mid * (mid + 1) < 2 * offset:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            pos = 2 * lo - offset + int(lo * (lo - 1) / 2)
+        result = result + seed[pos - 1]
+    return result
+
+lines = read_lines("./aoc/2026/8/input.txt")
+word = lines[0].split(": ")[1]
+begin = int(lines[1].split(": ")[1])
+length = int(lines[2].split(": ")[1])
+print(password(word, begin, length))
+print(password(word, begin + 100000000000000, length))

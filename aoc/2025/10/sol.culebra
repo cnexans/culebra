@@ -1,0 +1,77 @@
+def vector(text):
+    body = ""
+    for k = 1; k < len(text) - 1; k = k + 1:
+        body = body + text[k]
+    nums = body.split(",")
+    for k = 0; k < len(nums); k = k + 1:
+        nums[k] = int(nums[k])
+    return nums
+
+def parity(values):
+    key = 0
+    for k = 0; k < len(values); k = k + 1:
+        key = key * 2 + values[k] - 2 * int(values[k] / 2)
+    return key
+
+# Each press count is an odd/even choice plus twice a smaller count.
+def solve(goal, groups, memo):
+    key = str(goal)
+    if memo.has(key):
+        return memo[key]
+    total = 0
+    for k = 0; k < len(goal); k = k + 1:
+        total = total + goal[k]
+    if total == 0:
+        return 0
+    best = 1000000000
+    mask = parity(goal)
+    if groups.has(mask):
+        options = groups[mask]
+        for j = 0; j < len(options); j = j + 1:
+            option = options[j]
+            rest = []
+            ok = 1
+            for k = 0; k < len(goal); k = k + 1:
+                if option[1][k] > goal[k]:
+                    ok = 0
+                rest.push(int((goal[k] - option[1][k]) / 2))
+            if ok:
+                cost = option[0] + 2 * solve(rest, groups, memo)
+                if cost < best:
+                    best = cost
+    memo.set(key, best)
+    return best
+
+lines = read_lines("./aoc/2025/10/input.txt")
+first = 0
+second = 0
+for i = 0; i < len(lines); i = i + 1:
+    parts = lines[i].split(" ")
+    target = vector(parts[len(parts) - 1])
+    lights = 0
+    for x = 1; x < len(parts[0]) - 1; x = x + 1:
+        lights = lights * 2
+        if parts[0][x] == "#":
+            lights = lights + 1
+    subsets = [[0, [0] * len(target)]]
+    for x = 1; x < len(parts) - 1; x = x + 1:
+        button = vector(parts[x])
+        size = len(subsets)
+        for y = 0; y < size; y = y + 1:
+            increments = subsets[y][1] + []
+            for z = 0; z < len(button); z = z + 1:
+                increments[button[z]] = increments[button[z]] + 1
+            subsets.push([subsets[y][0] + 1, increments])
+    table = Map()
+    minimum = len(parts)
+    for x = 0; x < len(subsets); x = x + 1:
+        bits = parity(subsets[x][1])
+        if not table.has(bits):
+            table.set(bits, [])
+        table[bits].push(subsets[x])
+        if bits == lights and subsets[x][0] < minimum:
+            minimum = subsets[x][0]
+    first = first + minimum
+    second = second + solve(target, table, Map())
+print(first)
+print(second)

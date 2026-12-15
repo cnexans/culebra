@@ -1,0 +1,16 @@
+lines = read_lines("./aoc/2026/1/input.txt")
+counts = Map()
+ids = []
+for i = 0; i < len(lines); i = i + 1:
+    id = int(lines[i])
+    if not counts.has(id):
+        counts.set(id, 0)
+        ids.push(id)
+    counts[id] = counts[id] + 1
+ranked = []
+for i = 0; i < len(ids); i = i + 1:
+    ranked.push([counts[ids[i]], ids[i]])
+ranked.sort()
+n = len(ranked)
+print(ranked[n - 1][1] * ranked[n - 2][1] * ranked[n - 3][1])
+print(ranked[0][1] * ranked[1][1] * ranked[2][1])

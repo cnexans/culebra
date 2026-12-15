@@ -1,0 +1,23 @@
+def count(graph, name, target, memo):
+    if name == target:
+        return 1
+    if memo.has(name):
+        return memo[name]
+    ways = 0
+    if graph.has(name):
+        children = graph[name]
+        for k = 0; k < len(children); k = k + 1:
+            ways = ways + count(graph, children[k], target, memo)
+    memo.set(name, ways)
+    return ways
+
+def via(g, a, b):
+    return count(g, "svr", a, Map()) * count(g, a, b, Map()) * count(g, b, "out", Map())
+
+lines = read_lines("./aoc/2025/11/input.txt")
+links = Map()
+for i = 0; i < len(lines); i = i + 1:
+    parts = lines[i].split(": ")
+    links.set(parts[0], parts[1].split(" "))
+print(count(links, "you", "out", Map()))
+print(via(links, "fft", "dac") + via(links, "dac", "fft"))

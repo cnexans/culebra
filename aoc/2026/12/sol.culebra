@@ -1,0 +1,99 @@
+# Distances between north, east, south and west doors.
+# Summarize each side with a multi-source shortest path search.
+def summarize(layout, n, previous, base):
+    doors = [[], [], [], []]
+    steps = [0 - n, 1, n, -1]
+    opposite = [2, 3, 0, 1]
+    graph = []
+    for p = 0; p < n * n; p = p + 1:
+        for d = 0; d < 4; d = d + 1:
+            arcs = []
+            graph.push(arcs)
+            q = p + steps[d]
+            row = int(p / n)
+            col = p - row * n
+            valid = 1
+            if d == 1 and col == n - 1:
+                valid = 0
+            if d == 3 and col == 0:
+                valid = 0
+            if q < 0 or q >= n * n:
+                valid = 0
+            if valid == 0:
+                if base:
+                    if layout[p] == ".":
+                        doors[d].push(p * 4)
+                else:
+                    doors[d].push(p * 4 + d)
+            if base:
+                if valid:
+                    if layout[p] == "." and layout[q] == ".":
+                        graph[p * 4].push([q * 4, 1])
+            else:
+                if valid:
+                    arcs.push([q * 4 + opposite[d], 1])
+                costs = previous[layout[p]][d]
+                for other = 0; other < 4; other = other + 1:
+                    if other != d and costs[other] < 1000000000000000000:
+                        arcs.push([p * 4 + other, costs[other]])
+    result = []
+    for s = 0; s < 4; s = s + 1:
+        dist = [1000000000000000000] * len(graph)
+        queue = doors[s] + []
+        queued = [0] * len(graph)
+        for k = 0; k < len(queue); k = k + 1:
+            dist[queue[k]] = 0
+            queued[queue[k]] = 1
+        head = 0
+        while head < len(queue):
+            u = queue[head]
+            head = head + 1
+            queued[u] = 0
+            edges = graph[u]
+            for e = 0; e < len(edges); e = e + 1:
+                v = edges[e][0]
+                candidate = dist[u] + edges[e][1]
+                if candidate < dist[v]:
+                    dist[v] = candidate
+                    if queued[v] == 0:
+                        queued[v] = 1
+                        queue.push(v)
+        values = []
+        for t = 0; t < 4; t = t + 1:
+            best = 1000000000000000000
+            for index = 0; index < len(doors[t]); index = index + 1:
+                cost = dist[doors[t][index]]
+                if cost < best:
+                    best = cost
+            values.push(best)
+        result.push(values)
+    return result
+
+lines = read_lines("./aoc/2026/12/input.txt")
+names = []
+templates = Map()
+table = Map()
+i = 0
+while i < len(lines):
+    if lines[i] == "":
+        i = i + 1
+    else:
+        name = lines[i][6]
+        names.push(name)
+        size = len(lines[i + 2])
+        recursive = ""
+        mundane = ""
+        for j = 0; j < size; j = j + 1:
+            recursive = recursive + lines[i + 2 + j]
+            mundane = mundane + lines[i + 3 + size + j]
+        templates.set(name, recursive)
+        table.set(name, summarize(mundane, size, Map(), 1))
+        i = i + 3 + 2 * size
+# Eight expansions plus the initial recursive deployment of T.
+for level = 0; level < 9; level = level + 1:
+    next = Map()
+    for j = 0; j < len(names); j = j + 1:
+        name = names[j]
+        next.set(name, summarize(templates[name], size, table, 0))
+    table = next
+print(table["T"][3][1])
